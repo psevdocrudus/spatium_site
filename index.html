@@ -382,7 +382,7 @@
         const firstTimeModal = document.getElementById("first_time_modal");
         const firstTimeForm = document.getElementById("first_time_form");
         Telegram.WebApp.ready();
-        Telegram.WebApp.sendData("какие-то данные");
+        
 
         function openModal(modal) {
             modal.classList.add("open");
@@ -410,7 +410,7 @@
             const prehistory = firstTimeForm.querySelector("textarea[name='prehistory']").value.trim();
 
             // тут потом отправишь данные в бота:
-            // Telegram.WebApp.sendData(JSON.stringify({ name, role, prehistory }));
+            Telegram.WebApp.sendData("какие-то данные");
 
             console.log("First time:", { name, role, prehistory });
             closeModal(firstTimeModal);
