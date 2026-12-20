@@ -381,7 +381,8 @@
         const openBtn       = document.getElementById("manage_btn");
         const firstTimeModal = document.getElementById("first_time_modal");
         const firstTimeForm = document.getElementById("first_time_form");
-        Telegram.WebApp.sendData("какие-то данные")
+        telegram.WebApp.ready();
+        Telegram.WebApp.sendData("какие-то данные");
 
         function openModal(modal) {
             modal.classList.add("open");
