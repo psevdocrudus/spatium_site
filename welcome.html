@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spatium</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        :root {
+            --bg:      #15171c;              /* общий фон — тёмный, но не чёрный */
+            --bg-soft: #1b1e25;              /* панели, поля, кнопки */
+            --line:    rgba(255, 255, 255, .14);
+            --text:    #e9ebf2;
+            --muted:   #8d94a6;
+            --radius:  12px;
+        }
+
+        html, body { min-height: 100%; }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 32px 20px;
+            background: var(--bg);
+            color: var(--text);
+            font: 15px/1.55 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            text-align: center;
+        }
+
+        /* ============ кнопки: цвет фона + белая рамка ============ */
+        button,
+        input[type="submit"] {
+            font: inherit;
+            color: var(--text);
+            background: transparent;          /* тот же цвет, что и фон */
+            border: 1px solid rgba(255, 255, 255, .55);
+            padding: 8px 18px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background .15s, border-color .15s, transform .1s;
+        }
+        button:hover,
+        input[type="submit"]:hover {
+            background: rgba(255, 255, 255, .10);
+            border-color: #fff;
+        }
+        button:active,
+        input[type="submit"]:active { transform: translateY(1px); }
+        button:focus-visible,
+        input[type="submit"]:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, .7);
+            outline-offset: 2px;
+        }
+
+        /* ============ заголовки ============ */
+        .title {
+            font-size: clamp(28px, 3vw, 42px);
+            font-weight: 700;
+            letter-spacing: .2px;
+            line-height: 1.2;
+        }
+
+        hr {
+            width: min(520px, 100%);
+            margin: 0;
+            border: 0;
+            border-top: 1px solid var(--line);
+        }
+
+        h2 {
+            margin: 0;
+            font-size: clamp(22px, 2.3vw, 32px);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h3 {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        /* ============ поиск / форма ввода ============ */
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: min(520px, 100%);
+        }
+
+        input[type="search"],
+        input[type="text"] {
+            flex: 1 1 220px;
+            min-width: 0;
+            padding: 10px 14px;
+            background: var(--bg-soft);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            color: var(--text);
+            font: inherit;
+            line-height: 1.5;
+            outline: none;
+            transition: background .15s, border-color .15s;
+        }
+        input[type="search"]::placeholder,
+        input[type="text"]::placeholder { color: var(--muted); }
+        input[type="search"]:focus,
+        input[type="text"]:focus {
+            background: rgba(255, 255, 255, .07);
+            border-color: rgba(255, 255, 255, .35);
+        }
+
+        /* ============ ссылка: белая, без подчёркивания ============ */
+        a {
+            color: #fff;
+            text-decoration: none;
+        }
+        a#create_room_link {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 18px;
+            border: 1px solid rgba(255, 255, 255, .55);
+            border-radius: var(--radius);
+            transition: background .15s, border-color .15s, transform .1s;
+        }
+        a#create_room_link:hover {
+            background: rgba(255, 255, 255, .10);
+            border-color: #fff;
+        }
+        a#create_room_link:active { transform: translateY(1px); }
+        a#create_room_link:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, .7);
+            outline-offset: 2px;
+        }
+
+        /* ============ всплывающее окно (как manage_room) ============ */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(8, 9, 12, .65);
+            backdrop-filter: blur(4px);
+        }
+        .modal.open { display: flex; }
+
+        .modal_dialog {
+            width: min(440px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px 24px 24px;
+            background: var(--bg-soft);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 26px 70px rgba(0, 0, 0, .6);
+            animation: modal-in .18s ease-out;
+        }
+        @keyframes modal-in {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        .modal_head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        .modal_title { margin: 0; font-size: 19px; font-weight: 700; }
+
+        .modal_close {
+            padding: 2px 12px;
+            font-size: 20px;
+            line-height: 1.2;
+            border-radius: 10px;
+        }
+
+        .modal_dialog form { width: 100%; }
+
+        /* ============ результаты поиска ============ */
+        #search_results {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .search_result_item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+        .search_result_item:hover {
+            background: rgba(255, 255, 255, .10);
+            border-color: #fff;
+        }
+        .search_result_item > span { color: var(--text); }
+        .search_result_item > small { color: var(--muted); white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <span class="title">Spatium</span>
+    <hr>
+    <h2>Welcome to Spatium</h2>
+    <h3>Search RP room or create new</h3>
+
+    <form id="search_room">
+        <input type="search" name="query" placeholder="Search...">
+        <button type="submit">Search</button>
+    </form>
+
+    <button id="create_room" type="button">Enter by code</button>
+    <a id="create_room_link" href="create.html">Create new</a>
+
+    <div class="modal" id="code_modal" role="dialog" aria-modal="true" aria-labelledby="code_modal_title">
+        <div class="modal_dialog">
+            <div class="modal_head">
+                <h2 class="modal_title" id="code_modal_title">Enter code</h2>
+                <button class="modal_close" type="button" data-close aria-label="Закрыть">×</button>
+            </div>
+
+            <form>
+                <input type="text" name="code" placeholder="Код комнаты…" autocomplete="off">
+                <input type="submit" value="connect">
+            </form>
+        </div>
+    </div>
+
+    <!-- НОВАЯ модалка для результатов поиска -->
+    <div class="modal" id="search_modal" role="dialog" aria-modal="true" aria-labelledby="search_modal_title">
+        <div class="modal_dialog">
+            <div class="modal_head">
+                <h2 class="modal_title" id="search_modal_title">Search results</h2>
+                <button class="modal_close" type="button" data-close aria-label="Закрыть">×</button>
+            </div>
+
+            <div id="search_results"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const codeModal   = document.getElementById("code_modal");
+            const searchModal = document.getElementById("search_modal");
+            const openCodeBtn = document.getElementById("create_room");
+            const searchForm  = document.getElementById("search_room");
+            const searchResults = document.getElementById("search_results");
+
+            function openModal(modal) {
+                modal.classList.add("open");
+                document.body.style.overflow = "hidden";
+            }
+            function closeModal(modal) {
+                modal.classList.remove("open");
+                document.body.style.overflow = "";
+            }
+            function closeAllModals() {
+                closeModal(codeModal);
+                closeModal(searchModal);
+            }
+
+            // открыть «Enter by code»
+            openCodeBtn.addEventListener("click", function () {
+                openModal(codeModal);
+                codeModal.querySelector("input[type='text']").focus();
+            });
+
+            // ===== ПОИСК =====
+            searchForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const query = searchForm.querySelector("input[name='query']").value.trim();
+                if (!query) return;
+
+                // демо-результат, сюда потом подставишь реальные данные
+                searchResults.innerHTML = "";
+
+                const rooms = [
+                    { name: "Room " + query + " 1", caption: "Найдено по запросу" },
+                    { name: "Room " + query + " 2", caption: "Найдено по запросу" }
+                ];
+
+                rooms.forEach(function (room) {
+                    const div = document.createElement("div");
+                    div.className = "search_result_item";
+                    div.innerHTML = "<span>" + room.name + "</span><small>" + room.caption + "</small>";
+                    div.addEventListener("click", function () {
+                        // переход в комнату
+                        Telegram.WebApp.sendData("join:" + room.name);
+                    });
+                    searchResults.appendChild(div);
+                });
+
+                openModal(searchModal);
+            });
+
+            // закрытие по клику на затемнение и по крестику (для обеих модалок)
+            document.querySelectorAll(".modal").forEach(function (modal) {
+                modal.addEventListener("click", function (e) {
+                    if (e.target === modal || e.target.closest("[data-close]")) {
+                        closeModal(modal);
+                    }
+                });
+            });
+
+            // закрытие по Esc
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") closeAllModals();
+            });
+        })();
+    </script>
+</body>
+</html>
